@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบออกเกียรติบัตร Pegasus Next</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .toolbar {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            max-width: 1000px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"] {
+            padding: 8px 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 220px;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            height: 100%;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4a235a;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        button:hover {
+            background-color: #2e1638;
+        }
+
+        .certificate-wrapper {
+            width: 297mm;
+            height: 210mm;
+            background-color: white;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .bg-template {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            z-index: 1;
+        }
+
+        /* --- ตำแหน่งที่คุณปรับแต่งไว้แล้ว --- */
+        
+        /* --- ส่วนกำหนดตำแหน่งตัวอักษร (อัปเดต: ชิดซ้ายตามคำขอ) --- */
+        
+        /* 1. ชื่อผู้รับเกียรติบัตร (ยังคงกึ่งกลางตามเดิม) */
+        .name-box {
+            position: absolute;
+            top: 34.5%; 
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            z-index: 2;
+            font-size: 26px; 
+            font-weight: 600;
+            color: #000000;
+            text-align: center; /* กึ่งกลาง */
+            white-space: nowrap;
+        }
+
+        /* 2. วันที่อบรม (ชิดซ้าย) */
+        .date1-box {
+            position: absolute;
+            top: 75.9%; 
+            left: 25.5%; /* ปรับค่า Left เพื่อให้จุดเริ่มต้นตัวอักษรตรงกับขอบซ้ายของกรอบ */
+            width: 20%;
+            z-index: 2;
+            font-size: 20px; 
+            font-weight: 600;
+            color: #000000;
+            text-align: left; /* ชิดซ้าย */
+            white-space: nowrap;
+        }
+
+        /* 3. ให้ไว้ ณ วันที่ (ชิดซ้าย) */
+        .date2-box {
+            position: absolute;
+            top: 75.9%; 
+            left: 70.5%; /* ปรับค่า Left เพื่อให้จุดเริ่มต้นตัวอักษรตรงกับขอบซ้ายของกรอบ */
+            width: 20%;
+            z-index: 2;
+            font-size: 20px; 
+            font-weight: 600;
+            color: #000000;
+            text-align: left; /* ชิดซ้าย */
+            white-space: nowrap;
+        }
+
+        /* 4. ชื่อวิทยากร (ชิดซ้าย) */
+        .lecturer-box {
+            position: absolute;
+            top: 87.7%; 
+            left: 16.0%; /* ปรับค่า Left ให้ตรงกับขอบซ้ายของกรอบด้านล่าง */
+            width: 25%;
+            z-index: 2;
+            font-size: 20px; 
+            font-weight: 600;
+            color: #000000;
+            text-align: center; /* ชิดซ้าย */
+            white-space: nowrap;
+        }
+
+        @media print {
+            .toolbar { display: none; }
+            body { background-color: white; padding: 0; margin: 0; }
+            .certificate-wrapper { 
+                box-shadow: none; 
+                width: 297mm; 
+                height: 210mm; 
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            @page { size: A4 landscape; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <div class="input-group">
+            <label>ชื่อผู้รับเกียรติบัตร:</label>
+            <input type="text" id="nameInput" value="นายจีรวัฒน์ บุญมา" oninput="updateContent()">
+        </div>
+        <div class="input-group">
+            <label>อบรมวันที่:</label>
+            <input type="text" id="date1Input" value="6 มีนาคม 2569" oninput="updateContent()">
+        </div>
+        <div class="input-group">
+            <label>ให้ไว้ ณ วันที่:</label>
+            <input type="text" id="date2Input" value="6 มีนาคม 2569" oninput="updateContent()">
+        </div>
+        <div class="input-group">
+            <label>ชื่อวิทยากร:</label>
+            <input type="text" id="lecturerInput" value="นายจีรวัฒน์ บุญมา" oninput="updateContent()">
+        </div>
+        
+        <div class="button-group">
+            <button onclick="saveAsPDF()" style="background-color: #28a745;">โหลดเป็น PDF</button>
+            <button onclick="window.print()" style="background-color: #555;">ปริ้น (Print)</button>
+        </div>
+    </div>
+
+    <div class="certificate-wrapper" id="certificate">
+        <img src="images/บัตร1.png" class="bg-template" alt="Certificate Template">
+        
+        <div class="name-box" id="nameDisplay">นายจีรวัฒน์ บุญมา</div>
+        <div class="date1-box" id="date1Display">6 มีนาคม 2569</div>
+        <div class="date2-box" id="date2Display">6 มีนาคม 2569</div>
+        <div class="lecturer-box" id="lecturerDisplay">นายจีรวัฒน์ บุญมา</div>
+    </div>
+
+    <script>
+        function updateContent() {
+            document.getElementById('nameDisplay').innerText = document.getElementById('nameInput').value;
+            document.getElementById('date1Display').innerText = document.getElementById('date1Input').value;
+            document.getElementById('date2Display').innerText = document.getElementById('date2Input').value;
+            document.getElementById('lecturerDisplay').innerText = document.getElementById('lecturerInput').value;
+        }
+
+        function saveAsPDF() {
+            const element = document.getElementById('certificate');
+            const userName = document.getElementById('nameInput').value;
+            
+            const opt = {
+                margin:       0,
+                filename:     `เกียรติบัตร_${userName}.pdf`,
+                image:        { type: 'jpeg', quality: 1.0 },
+                html2canvas:  { 
+                    scale: 4, 
+                    useCORS: true,
+                    allowTaint: true,
+                    scrollX: 0,
+                    scrollY: 0,
+                    dpi: 300
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape', compress: false }
+            };
+
+            const btn = document.querySelector('button[onclick="saveAsPDF()"]');
+            btn.innerText = "กำลังสร้างไฟล์...";
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.innerText = "โหลดเป็น PDF";
+            });
+        }
+    </script>
+</body>
+</html>
